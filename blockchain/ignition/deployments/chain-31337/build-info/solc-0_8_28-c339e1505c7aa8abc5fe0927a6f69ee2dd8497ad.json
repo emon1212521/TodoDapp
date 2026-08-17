@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-c339e1505c7aa8abc5fe0927a6f69ee2dd8497ad",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.12.0"
+  },
+  "userSourceNameMap": {
+    "contracts/Todo.sol": "project/contracts/Todo.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/Todo.sol": {
+        "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity ^0.8.28;\n\ncontract TodoList{\n  uint256 public nextId = 1;\n\n  struct Todo{\n    string text;\n    uint256 id;\n    address owner;\n    bool isComplete;\n  }\n  uint256[] public todoIds;\n\n  mapping(uint256 => Todo) public todos;\n  event TodoCreated(uint256 id, string text, address owner);\n  event TodoToggled(uint256 id, bool isComplete);\n\n  function createTodo(string memory _text) public{\n    require(bytes(_text).length > 0 , \"Todo can't be empty\");\n\n    uint256 currentId = nextId;\n    todos[currentId] = Todo({\n      text: _text,\n      id: currentId,\n      owner: msg.sender,\n      isComplete: false\n    });\n\n    todoIds.push(currentId);\n    nextId++;\n\n    emit TodoCreated(currentId, _text, msg.sender);\n  }\n\n\n  function toggledTodo(uint256 _id) public{\n    require(_id > 0 && _id < nextId, \"Todo is not vailid\");\n\n    Todo storage todo = todos[_id];\n\n    require(todo.owner == msg.sender , \"You are not the owner off\");\n\n    todo.isComplete = !todo.isComplete;\n\n    emit TodoToggled(_id, todo.isComplete);\n  }\n\n  function getTodos() public view returns(uint256){\n    return todoIds.length;\n  }\n\n  function getTodoByIndex(uint256 _index) public view returns(uint256, string memory, bool){\n    require(_index < todoIds.length , \"Todos index myst be gratter than des\");\n\n    uint256 todoId = todoIds[_index];\n\n    Todo storage todo = todos[todoId];\n\n    return (todo.id, todo.text, todo.isComplete);\n  }\n\n  function deleteTodo(uint256 _id) public {\n    require(todos[_id].owner == msg.sender, \"Not the owner\");\n\n    delete todos[_id];\n}\n\n}\n"
+      }
+    }
+  }
+}
